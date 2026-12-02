@@ -34,6 +34,9 @@ Every run reads the issue from GitHub and decides the next step (`flows/issue-to
   ignored.
 - **One session per run.** The plan step sees what the explain step found.
 - **Budget per run:** 80 turns, $5 (`shared/config/config.ts`). Reaching it is a warning, not a failure.
+- **New packages and projects** only when the issue body names them; the body is where you approve them.
+- **Implement without a PR.** If the agent stops on purpose, the bot comments its reason on the issue. The
+  reason never goes to the logs: it is based on issue content, and logs can be public.
 
 ## pr-review
 
