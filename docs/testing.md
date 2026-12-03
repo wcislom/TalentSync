@@ -7,6 +7,9 @@
   SQL Server, Azurite and the Event Hubs emulator in Testcontainers, and break the simulators on purpose.
 - **Unit tests** per project: the domain model, use cases, failure classification in the consumer skeleton, HTTP
   clients and their resilience, the Teamtailor anti-corruption layer.
+- **Contract test** (Pact, `tests/TalentSync.ContractTests`): the CRM client of Sync.Worker and FakeCrm agree on
+  PUT and DELETE of a contact, including 404 on an unknown contact. The consumer tests write
+  [`pacts/SyncWorker-FakeCrm.json`](../pacts/SyncWorker-FakeCrm.json), the provider test replays it. No broker.
 - **CI** (GitHub Actions) builds and runs everything on every PR, with a test report and a coverage summary.
 - **Prompt evaluation** ([ADR 009](adr/009-prompt-evaluation.md)): the enrichment prompt is scored offline
   against a golden set of fictional CVs (`eval/cases/`, including a prompt injection and a Polish CV) for validity,

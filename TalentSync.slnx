@@ -30,6 +30,7 @@
     <Project Path="src/Sync/TalentSync.Sync.Worker/TalentSync.Sync.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TalentSync.ContractTests/TalentSync.ContractTests.csproj" />
     <Project Path="tests/TalentSync.Infrastructure.Messaging.Tests/TalentSync.Infrastructure.Messaging.Tests.csproj" />
     <Project Path="tests/TalentSync.Infrastructure.Observability.Tests/TalentSync.Infrastructure.Observability.Tests.csproj" />
     <Project Path="tests/TalentSync.Infrastructure.Teamtailor.Tests/TalentSync.Infrastructure.Teamtailor.Tests.csproj" />
