@@ -78,7 +78,11 @@ tests/
   TalentSync.Infrastructure.Observability.Tests request span is a root with the SDK enabled, SpanExportPolicy
   TalentSync.Sync.Infrastructure.Tests          CRM client: status mapping, 404 on delete = done, resilience
   TalentSync.Matching.Evaluation.Tests          prompt evaluation: metrics, golden set hash, case files, report
+  TalentSync.ContractTests                      Pact (PactNet): the CRM client of Sync.Worker (consumer SyncWorker) writes
+                                                pacts/SyncWorker-FakeCrm.json, the verifier replays it against FakeCrm on a
+                                                real port. → Sync.Infrastructure, FakeCrm
   TalentSync.IntegrationTests                   acceptance scenarios (see .claude/rules/testing.md)
+pacts/                                      committed pact files, written by the consumer tests of TalentSync.ContractTests
 eval/                                       offline evaluation of the enrichment prompt (ADR 009), never run in CI
   README.md                                 what each metric catches, how to read a report
   TalentSync.Matching.Evaluation            console runner over ChatEnrichmentService. → Matching.Infrastructure
