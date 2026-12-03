@@ -54,7 +54,10 @@ If `$ARGUMENTS` is not a single issue number, say so and stop.
 - `CLAUDE.md` applies in full; these are the ones an unattended run breaks most easily:
   - Never change `docs/acceptance-scenarios.md`, ADRs or the rules in `docs/domain.md`. Never change a scenario's
     Then. If the work needs it, stop and say so.
-  - No new NuGet or npm packages, projects or project references. If the work needs one, stop and say which.
+  - No new NuGet or npm packages, projects or project references, unless the issue body names them: the body is
+    where the user answers `CLAUDE.md`'s "ask first", and a plan alone never counts. A project the body names may
+    reference what it needs. Add them by editing `Directory.Packages.props`, the `.csproj` and `TalentSync.slnx`
+    (`dotnet add` is refused in this run). If the work needs one the body does not name, stop and say which.
   - Descriptive docs (`docs/repository-layout.md`, `README.md`, `docs/running-locally.md`, `docs/diagrams.md`)
     follow the change in the same PR.
   - A "Rule check failed" message from the hook means your code breaks a rule: fix the code.

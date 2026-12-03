@@ -137,7 +137,9 @@ tools/
                                             release), next-step.ts (pure decision table), steps.ts (step → skill,
                                             stub or not), flow-log.ts (the run's log lines: ids, names and numbers
                                             only, CI logs are public),
-                                            lock.ts (label agent:running, age from the issue timeline), test/
+                                            lock.ts (label agent:running, age from the issue timeline),
+                                            no-pull-request.ts (the comment posted on the issue when implement ends
+                                            without a PR: the skill's reason goes there, never to the log), test/
     flows/pr-review/                        review of one PR: main.ts (skips a closed, draft or fork PR and a commit
                                             already reviewed → /review-pr → publishes one COMMENT review with the
                                             gh login; the skill only reads, the flow publishes),

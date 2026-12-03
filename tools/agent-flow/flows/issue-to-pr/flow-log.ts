@@ -61,6 +61,9 @@ export const flowLog = {
       + `(budget left: ${budgetLeft.maxTurns} turns, ${format.usd(budgetLeft.maxBudgetUsd)})`);
     logger.endGroup();
   },
+  logNoPullRequest(issueNumber: number): void {
+    logger.warning(`issue #${issueNumber}: implement ended without a PR, the reason is in a comment on the issue`);
+  },
   logLockReleased(issueNumber: number): void {
     logger.info(`issue #${issueNumber}: lock released (${config.labels.agentRunning})`);
   },

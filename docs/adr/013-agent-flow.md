@@ -27,6 +27,9 @@ by itself.
 - **Each step gets only the tools it needs.** Skills in `.claude/skills/` list their allowed commands. Read-only
   skills (explain, review) cannot write. The review skill gets no token: the script checks its output and
   publishes it.
+- **New packages, projects and project references need the issue body's approval.** The implement step adds one
+  only when the issue body names it; a plan alone never counts. Nobody can answer "may I add this?" in an
+  unattended run, and the body is the text the plan approval is bound to.
 - **Workflows and tools always run from `main`**, so a branch cannot change the tools of its own run.
 - **A budget per run** (turns and dollars). A run that reaches it stops with a warning and can be started again.
 - **Own orchestrator on the Claude Agent SDK**, not `anthropics/claude-code-action`. The action runs one prompt
@@ -39,6 +42,8 @@ by itself.
 - One issue at a time. The user picks the next issue.
 - **Cost:** our own code to maintain (`tools/agent-flow`, with its own tests in CI).
 - **Cost:** nothing reacts to review comments yet. Fixes after a review are done by hand.
+- **Cost:** the package rule lives in the implement skill's prompt, not in code. A run that breaks it still has to
+  pass the merge gate, where the change shows in `Directory.Packages.props` and the `.csproj` files of the diff.
 - **Cost:** the agent review is not a required check, so a Claude outage does not block merges. A PR can be
   merged without it.
 - The user's own PRs merge by admin bypass, because they cannot approve them.
