@@ -31,6 +31,7 @@ written without them. **Before creating the first file in a project, read the ru
 - **Small steps.** One concern per change. Stop after each step and summarise what changed and why.
 - Run `dotnet build` and `dotnet test` before saying something works. Never claim success without running them.
 - Do not add NuGet packages, new projects or project references without asking first. Say which and why.
+  In an unattended agent-flow run nobody can answer, so the issue body naming them is the answer.
 - Do not commit. I review and commit myself.
 - Do not edit `docs/domain.md` rules, `docs/acceptance-scenarios.md` or ADRs without asking.
 - Some of these rules are also enforced in `.claude/settings.json`. A denied command is a rule, not an obstacle:
