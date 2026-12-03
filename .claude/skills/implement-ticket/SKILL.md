@@ -3,7 +3,7 @@ name: implement-ticket
 description: Implement a GitHub issue's approved plan, tests first, on the branch agent/issue-<n>, and open a PR when the build and tests are green.
 argument-hint: "[issue-number]"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(dotnet build) Bash(dotnet build *) Bash(dotnet test) Bash(dotnet test *) Bash(git status) Bash(git diff) Bash(git diff *) Bash(npm --prefix tools/agent-flow run prepare-branch *) Bash(npm --prefix tools/agent-flow run publish-pr *)
+allowed-tools: Read Grep Glob Edit Write Bash(gh issue view *) Bash(dotnet restore) Bash(dotnet package search *) Bash(dotnet build) Bash(dotnet build *) Bash(dotnet test) Bash(dotnet test *) Bash(git status) Bash(git diff) Bash(git diff *) Bash(npm --prefix tools/agent-flow run prepare-branch *) Bash(npm --prefix tools/agent-flow run publish-pr *)
 disallowed-tools: NotebookEdit Agent WebFetch WebSearch
 ---
 
@@ -64,6 +64,10 @@ If `$ARGUMENTS` is not a single issue number, say so and stop.
 - Never touch `.github/`, `.claude/settings.json`, `.claude/hooks/` or `tools/agent-flow/`: CI, permissions and
   this flow are not the issue's to change.
 - Do not commit, push or switch branches yourself: `prepare-branch` and `publish-pr` do that.
+- Only the commands in `allowed-tools` run, one per Bash call: with `&&`, `;` or a pipe the call no longer matches
+  and is refused. A refusal covers that one call, never Bash as a whole: carry on with the allowed commands
+  (`dotnet build` still works). Read files with Read, Grep and Glob, not `ls` or `cat`. Pick a package version
+  with `dotnet package search <name> --exact-match`.
 
 ## PR
 
