@@ -1,0 +1,169 @@
+{
+  "realm": "talentsync",
+  "enabled": true,
+  "sslRequired": "external",
+  "roles": {
+    "realm": [
+      { "name": "candidates-reader", "description": "May read candidates and their consultant profiles" },
+      { "name": "candidates-writer", "description": "May submit and qualify candidates. Does not imply candidates-reader" }
+    ]
+  },
+  "users": [
+    {
+      "username": "recruiter-read",
+      "enabled": true,
+      "email": "recruiter-read@talentsync.local",
+      "emailVerified": true,
+      "firstName": "Recruiter",
+      "lastName": "Read",
+      "credentials": [ { "type": "password", "value": "recruiter-read", "temporary": false } ],
+      "realmRoles": [ "candidates-reader" ]
+    },
+    {
+      "username": "recruiter-write",
+      "enabled": true,
+      "email": "recruiter-write@talentsync.local",
+      "emailVerified": true,
+      "firstName": "Recruiter",
+      "lastName": "Write",
+      "credentials": [ { "type": "password", "value": "recruiter-write", "temporary": false } ],
+      "realmRoles": [ "candidates-reader", "candidates-writer" ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "basic",
+      "description": "sub and auth_time. Declared here because a realm import that lists clientScopes gets no built-in ones",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "false", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true", "introspection.token.claim": "true" }
+        },
+        {
+          "name": "auth_time",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "AUTH_TIME",
+            "claim.name": "auth_time",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "talentsync-mcp-audience",
+      "description": "aud of every mcp-client token: the canonical MCP server URI, and talentsync-mcp so that client may exchange the token (standard token exchange V2)",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "false", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "aud-mcp-server-uri",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "http://localhost:5068/mcp",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "aud-talentsync-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "talentsync-mcp",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidates.read",
+      "description": "Read a candidate's status",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" }
+    },
+    {
+      "name": "candidates.write",
+      "description": "Submit and qualify candidates",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" }
+    },
+    {
+      "name": "profiles.read",
+      "description": "Read consultant profiles in the Matching Platform. Requested only in the token exchange",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "aud-matching-platform",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "matching-platform",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    { "clientScope": "candidates.read", "roles": [ "candidates-reader" ] },
+    { "clientScope": "candidates.write", "roles": [ "candidates-writer" ] },
+    { "clientScope": "profiles.read", "roles": [ "candidates-reader" ] }
+  ],
+  "clients": [
+    {
+      "clientId": "mcp-client",
+      "name": "MCP client (MCP Inspector)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [ "http://localhost:6274/oauth/callback", "http://localhost:6274/oauth/callback/debug" ],
+      "webOrigins": [ "http://localhost:6274" ],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": [ "basic", "talentsync-mcp-audience" ],
+      "optionalClientScopes": [ "candidates.read", "candidates.write" ]
+    },
+    {
+      "clientId": "talentsync-mcp",
+      "name": "TalentSync MCP server",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TALENTSYNC_MCP_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": { "standard.token.exchange.enabled": "true" },
+      "defaultClientScopes": [ "basic" ],
+      "optionalClientScopes": [ "profiles.read" ]
+    },
+    {
+      "clientId": "matching-platform",
+      "name": "Matching Platform (exchange audience only)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": []
+    }
+  ]
+}
