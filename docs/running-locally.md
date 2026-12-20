@@ -34,6 +34,60 @@ migrations and starts the three hosts and the Admin app (on Windows each in its 
 the Scenarios page of the Admin app at [http://localhost:4200](http://localhost:4200) (ADR 012). Traces, metrics and
 logs of the three hosts are in the Aspire Dashboard at [http://localhost:18888](http://localhost:18888) (ADR 010).
 
+## Keycloak (authorization server for the MCP server)
+
+Keycloak runs in docker compose at [http://localhost:8080](http://localhost:8080) and imports the realm `talentsync`
+from `deploy/infra/keycloak/talentsync-realm.json` on start. Set `KEYCLOAK_ADMIN_PASSWORD` (admin console, user
+`admin`) and `TALENTSYNC_MCP_CLIENT_SECRET` (any random string) in `deploy/infra/.env`. The realm is kept only in the
+container, so after changing the export or the secret run
+`docker compose -f deploy/infra/docker-compose.yml up -d --force-recreate keycloak`.
+
+| User | Password (local demo only, never reuse) | Can get scopes |
+|---|---|---|
+| `recruiter-read` | `recruiter-read` | `candidates.read` |
+| `recruiter-write` | `recruiter-write` | `candidates.read`, `candidates.write` |
+
+A scope the user's role does not allow is dropped from the token without an error. Clients:
+
+| Client | Type | Used for |
+|---|---|---|
+| `mcp-client` | public, authorization code + PKCE S256 only | the MCP client (MCP Inspector, redirect `http://localhost:6274/oauth/callback`) |
+| `talentsync-mcp` | confidential, standard token exchange | the MCP server, exchanges token A for a Matching Platform token |
+| `matching-platform` | no flows | only the audience of the exchanged token |
+
+Every `mcp-client` token has `aud` = `["http://localhost:5068/mcp", "talentsync-mcp"]`: the canonical MCP server URI,
+and the MCP server's own client id, which token exchange requires. Keycloak ignores the `resource` parameter (the
+`resource-indicators` feature is experimental and off), so `aud` comes from an audience mapper.
+
+To get a token as a user, start the MCP Inspector (`npx @modelcontextprotocol/inspector`), then in its OAuth settings
+use client id `mcp-client` and scope `candidates.read candidates.write`, and log in as one of the users. Without the
+Inspector, open this URL in a browser. Its `code_challenge` is the S256 challenge of the fixed verifier
+`talentsync-local-demo-verifier-0123456789abcdef`. A fixed verifier is fine for a local demo only: PKCE needs a new
+random one per login.
+
+```text
+http://localhost:8080/realms/talentsync/protocol/openid-connect/auth?response_type=code&client_id=mcp-client&redirect_uri=http://localhost:6274/oauth/callback&scope=candidates.read%20candidates.write&code_challenge_method=S256&code_challenge=e8iXwGHfFxh2l8LXmbEGZomLuLzerff56iosVIdYANY
+```
+
+Log in, copy `code` from the URL the browser is redirected to (nothing listens there unless the Inspector runs) and
+redeem it within a minute:
+
+```bash
+curl -s http://localhost:8080/realms/talentsync/protocol/openid-connect/token \
+  -d grant_type=authorization_code -d client_id=mcp-client -d redirect_uri=http://localhost:6274/oauth/callback \
+  -d code=<code> -d code_verifier=talentsync-local-demo-verifier-0123456789abcdef
+```
+
+Exchange the access token (token A) for a Matching Platform token (token B, `aud` = `matching-platform`, same `sub`):
+
+```bash
+curl -s http://localhost:8080/realms/talentsync/protocol/openid-connect/token \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d client_id=talentsync-mcp -d client_secret=<TALENTSYNC_MCP_CLIENT_SECRET> \
+  -d subject_token=<token A> -d subject_token_type=urn:ietf:params:oauth:token-type:access_token \
+  -d audience=matching-platform -d scope=profiles.read
+```
+
 ## In a local Kubernetes cluster
 
 Requires [kind](https://kind.sigs.k8s.io/), Helm and `kubectl`. Only the three hosts run in the cluster; SQL Server,

@@ -1,5 +1,5 @@
 # Local infrastructure: SQL Server, Event Hubs emulator and Azurite (emulator metadata, later worker checkpoints),
-# the three simulators and the Aspire Dashboard. Shared by both ways of running the TalentSync hosts: `dotnet run`
+# the three simulators, the Aspire Dashboard and Keycloak. Shared by both ways of running the TalentSync hosts: `dotnet run`
 # (deploy/local) and the kind cluster (deploy/kubernetes).
 # Secrets come from deploy/infra/.env (gitignored, copy deploy/infra/.env.example).
 name: talentsync
@@ -86,6 +86,24 @@ services:
     pull_policy: build
     ports:
       - "5075:8080"
+
+  # Authorization server for the MCP server (epic #76). Realm `talentsync` is imported from keycloak/ on start; with no
+  # volume the realm lives in the container, so `up -d --force-recreate keycloak` re-imports a changed export.
+  # Import replaces ${...} placeholders with this container's environment: the client secret is never in the repo.
+  # KC_HOSTNAME fixes the issuer, so tokens are the same whether a client reaches Keycloak from the host or from Docker.
+  # Dev mode (HTTP, in-container H2 database): local only.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://localhost:8080
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in deploy/infra/.env}
+      TALENTSYNC_MCP_CLIENT_SECRET: ${TALENTSYNC_MCP_CLIENT_SECRET:?set TALENTSYNC_MCP_CLIENT_SECRET in deploy/infra/.env}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080"
 
   # Traces, metrics and logs of the three hosts (ADR 010), UI on http://localhost:18888. They export over OTLP/gRPC to
   # 4317 (OTEL_EXPORTER_OTLP_ENDPOINT in their launchSettings.json). Data is in memory and is lost on restart.

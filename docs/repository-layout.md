@@ -92,7 +92,9 @@ eval/                                       offline evaluation of the enrichment
 deploy/
   infra/                                    what runs next to the hosts, shared by local/ and kubernetes/:
                                             docker-compose.yml (SQL Server, Event Hubs emulator, Azurite, simulators,
-                                            Aspire Dashboard), eventhubs/Config.json, .env.example (.env is gitignored)
+                                            Aspire Dashboard, Keycloak), eventhubs/Config.json,
+                                            keycloak/talentsync-realm.json (realm imported on start),
+                                            .env.example (.env is gitignored)
   local/                                    run.sh: the hosts with `dotnet run` and the Admin app with `npm start`
                                             (containers, build, npm ci when the lock file changed, migrations, four tabs)
   kubernetes/                               the hosts in a cluster (ADR 011): kind/cluster.yaml (pinned node image,
