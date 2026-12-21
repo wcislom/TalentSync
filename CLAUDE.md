@@ -122,7 +122,10 @@ worker, no authentication.
 
 Matching.Worker ignores `candidate.*` events in the MVP (rule D6).
 
-Out of scope until asked: the `azure` Helm values (AKS, workload identity, Key Vault), authentication (OIDC / JWT),
+MCP server (ADR 014): OAuth 2.1 resource server with Keycloak, token exchange to FakeMatchingPlatform's protected read endpoint.
+
+Out of scope until asked: the `azure` Helm values (AKS, workload identity, Key Vault), authentication (OIDC / JWT)
+anywhere other than the MCP server and that endpoint,
 reconciliation job, parking lot replay endpoint, archiving profiles on candidate delete,
 architecture tests.
 
